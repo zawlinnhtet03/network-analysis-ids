@@ -39,10 +39,7 @@ logs/
 # Streamlit local config/cache
 .streamlit/
 
-# Models and large artifacts
-models/*.h5
-models/*.pkl
-models/*.joblib
+
 
 # Data folders (uncomment if you keep local datasets)
 # data/
