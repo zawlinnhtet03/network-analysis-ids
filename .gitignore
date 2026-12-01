@@ -34,10 +34,24 @@ Thumbs.db
 logs/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 .cache/
+.coverage
+htmlcov/
 
 # Streamlit local config/cache
 .streamlit/
+
+# Secrets / credentials — never commit these
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets.*
+
+# Local tool environments
+idsenv/
 
 
 
@@ -48,3 +62,9 @@ logs/
 # Reports/exports (optional)
 # reports/
 # exports/
+
+# Model artifacts are committed today; switch to Git LFS or a release download
+# and uncomment these if they grow.
+# models/*.h5
+# models/*.pkl
+
