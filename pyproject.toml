@@ -1,8 +1,53 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "network-analysis-ids"
 version = "2.0.0"
 description = "Live network intrusion detection dashboard (CIC-IDS trained model, Streamlit UI)"
+readme = "README.md"
 requires-python = ">=3.10,<3.13"
+# Notebooks are intentionally excluded from the wheel (see [tool.setuptools]).
+dependencies = [
+    # UI / data
+    "streamlit>=1.36,<2",
+    "pandas>=2.0,<3",
+    "numpy>=1.24,<3",
+    "plotly>=5.15,<7",
+    "openpyxl>=3.1,<4",
+    "python-dateutil>=2.8,<3",
+    # model artifacts
+    "tensorflow>=2.13,<3",   # verified on 2.22.0; loads the legacy .h5 via Keras 3
+    "scikit-learn>=1.3,<2",  # artifacts were pickled with 1.2.2
+    "joblib>=1.3,<2",
+    "h5py>=3.9,<4",
+    # live capture (needs Npcap on Windows)
+    "scapy>=2.5,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.5,<1",
+]
+notebooks = [
+    "matplotlib>=3.7",
+    "seaborn>=0.12",
+    "imbalanced-learn>=0.11",
+]
+
+[project.scripts]
+ids-dashboard = "ids.cli:main"
+
+[tool.setuptools]
+# ids_app.py / main.py stay importable so the console script can locate the
+# Streamlit entry point after installation.
+py-modules = ["ids_app", "main"]
+
+[tool.setuptools.packages.find]
+include = ["ids", "ids.*"]
+exclude = ["notebooks*", "legacy*", "tests*", "models*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

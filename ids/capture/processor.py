@@ -62,6 +62,8 @@ class EnhancedPacketProcessor:
         self.start_time = datetime.now()
         self.total_packets = 0
         self.capture_error: str | None = None
+        self.capture_backend: str | None = None
+        self.capture_note: str | None = None
         self._packets_since_sweep = 0
 
     # ------------------------------------------------------------------ capture
@@ -290,6 +292,7 @@ class EnhancedPacketProcessor:
             "avg_packet_size": float(df["size"].mean()) if not df.empty else 0.0,
             "total_bytes": int(df["size"].sum()) if not df.empty else 0,
             "capture_error": self.capture_error,
+            "capture_backend": self.capture_backend,
         }
 
     def reset(self) -> None:
@@ -299,5 +302,7 @@ class EnhancedPacketProcessor:
             self.flow_cache.clear()
             self.total_packets = 0
             self.capture_error = None
+            self.capture_backend = None
+            self.capture_note = None
             self.start_time = datetime.now()
             self._packets_since_sweep = 0

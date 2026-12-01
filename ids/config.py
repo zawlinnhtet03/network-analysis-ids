@@ -33,7 +33,15 @@ def _env_float(name: str, default: float) -> float:
 
 
 # ---------------------------------------------------------------- model paths
-MODELS_DIR = _env_path("IDS_MODELS_DIR", PROJECT_ROOT / "models")
+def _default_models_dir() -> Path:
+    """Prefer <project>/models, fall back to ./models for installed layouts."""
+    for candidate in (PROJECT_ROOT / "models", Path.cwd() / "models"):
+        if candidate.is_dir():
+            return candidate
+    return PROJECT_ROOT / "models"
+
+
+MODELS_DIR = _env_path("IDS_MODELS_DIR", _default_models_dir())
 MODEL_PATH = _env_path("IDS_MODEL_PATH", MODELS_DIR / "ids_model1.1.h5")
 SCALER_PATH = _env_path("IDS_SCALER_PATH", MODELS_DIR / "scaler.pkl")
 ENCODER_PATH = _env_path("IDS_ENCODER_PATH", MODELS_DIR / "encoder.pkl")
@@ -87,6 +95,10 @@ CAPTURE_SETTINGS = {
     "interface": os.getenv("IDS_INTERFACE") or None,
     "bpf_filter": os.getenv("IDS_BPF_FILTER") or None,
     "sniff_timeout": _env_float("IDS_SNIFF_TIMEOUT", 1.0),
+    # auto  -> libpcap/Npcap when present, otherwise scapy's raw layer-3 socket
+    # l2    -> force libpcap/Npcap (fails loudly if absent)
+    # l3    -> force scapy's raw socket (no Npcap needed; partial TCP visibility)
+    "socket_layer": (os.getenv("IDS_SOCKET_LAYER") or "auto").lower(),
 }
 
 # ---------------------------------------------------------- detection settings

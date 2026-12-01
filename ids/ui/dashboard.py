@@ -99,6 +99,8 @@ def _render_control_panel(state: CaptureState, controls: dict) -> None:
         error = state.processor.capture_error
         if error:
             st.error(error)
+        elif state.backend:
+            st.caption(f"Backend: {state.backend_label}")
 
     flows_ready = state.processor.flow_count
     minimum = int(DETECTION_SETTINGS["min_flows_required"])
@@ -227,6 +229,9 @@ def main() -> None:
     state = get_capture_state()
 
     _render_control_panel(state, controls)
+
+    if state.backend == "l3" and state.note:
+        st.warning(state.note)
 
     if controls["auto_detect"] and model_ready:
         _render_auto_detect(state, int(controls["detection_interval"]))

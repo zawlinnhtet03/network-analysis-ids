@@ -40,6 +40,52 @@ def test_detection_is_disabled_below_minimum_flows(app):
 
 def test_system_is_not_exposed_to_the_network():
     """The launcher must bind to localhost unless the user overrides it."""
-    from main import DEFAULT_ARGS
+    from ids.cli import DEFAULT_ARGS, _app_script
 
     assert "--server.address=127.0.0.1" in DEFAULT_ARGS
+    assert _app_script().name == "ids_app.py"
+    assert _app_script().exists()
+
+
+def test_main_module_delegates_to_cli():
+    import main
+
+    assert main.main is not None
+    assert main.DEFAULT_ARGS == ("--server.address=127.0.0.1",)
+
+
+def test_backend_resolution_prefers_l2_then_falls_back():
+    from ids.capture import sniffer
+
+    original = sniffer._l2_available
+    try:
+        sniffer._l2_available = lambda: True
+        assert sniffer.resolve_backend("auto")[0] == "l2"
+        assert sniffer.resolve_backend("l2")[1] is None
+
+        sniffer._l2_available = lambda: False
+        backend, note = sniffer.resolve_backend("auto")
+        assert backend == "l3" and note == sniffer.L3_LIMITATION
+        with pytest.raises(RuntimeError, match="IDS_SOCKET_LAYER=l3"):
+            sniffer.resolve_backend("l2")
+    finally:
+        sniffer._l2_available = original
+
+
+def test_capture_errors_are_actionable():
+    from ids.capture.sniffer import _error_message, is_elevated
+
+    denied = PermissionError(13, "Access is denied")
+    denied.winerror = 10013
+    assert "Administrator" in _error_message(denied, "l3")
+
+    assert "IDS_SOCKET_LAYER=l3" in _error_message(RuntimeError("winpcap is not installed"), "l2")
+    assert "backend" in _error_message(OSError("bad iface"), "l2")
+
+    # scapy's own wording must be recognised as a privilege problem, not an iface one.
+    scapy_msg = RuntimeError(
+        "Windows native L3 Raw sockets are only usable as administrator ! "
+        "Please install Npcap to workaround !"
+    )
+    assert "Administrator" in _error_message(scapy_msg, "l3")
+    assert isinstance(is_elevated(), bool)
